@@ -2,136 +2,790 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>單字記憶樂園</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:'Comic Sans MS','Microsoft JhengHei',sans-serif;background:linear-gradient(135deg,#e0f7fa 0%,#fff3e0 100%);min-height:100vh;color:#333}
-.header{text-align:center;padding:16px 12px 8px}
-.header h1{font-size:1.8em;color:#ff6b6b;text-shadow:2px 2px 0 #fff}
-.nav{display:flex;gap:8px;justify-content:center;padding:8px;flex-wrap:wrap}
-.nav button{padding:10px 18px;border:none;border-radius:20px;font-size:1em;font-weight:bold;cursor:pointer;color:#fff}
-.btn-add{background:#4ecdc4}.btn-list{background:#ff6b6b}.btn-practice{background:#45b7d1}.btn-export{background:#a55eea}.btn-import{background:#26de81}
-.nav button:active{transform:scale(.95)}
-.screen{display:none;padding:12px;max-width:1000px;margin:0 auto}
-.screen.active{display:block}
-.add-form{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
-.add-form input{width:100%;padding:12px;margin:6px 0;border:2px solid #4ecdc4;border-radius:10px;font-size:1.1em}
-.add-form button{width:100%;padding:12px;margin-top:8px;background:#4ecdc4;color:#fff;border:none;border-radius:10px;font-size:1.1em;font-weight:bold;cursor:pointer}
-.word-card{background:#fff;border-radius:12px;padding:12px 16px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center}
-.word-card .info{flex:1}
-.word-card .cn{font-size:1.3em;font-weight:bold;color:#ff6b6b}
-.word-card .en{font-size:1.1em;color:#4ecdc4}
-.word-card .stats{font-size:.8em;color:#999;margin-top:4px}
-.word-card .del{background:#ff6b6b;color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:1em;cursor:pointer;flex-shrink:0}
-.practice-area{text-align:center}
-.practice-cn{font-size:2.8em;font-weight:bold;color:#ff6b6b;margin:12px 0}
-.canvas-wrap{position:relative;display:block;width:100%;max-width:900px;margin:8px auto;background:#fff;border:3px dashed #ffd93d;border-radius:16px}
-canvas{display:block;touch-action:none;width:100%;height:auto}
-.guide-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:8em;font-weight:900;color:rgba(255,107,107,.22);pointer-events:none;white-space:nowrap}
-.btn-row{display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap}
-.btn-row button{padding:12px 20px;border:none;border-radius:20px;font-size:1em;font-weight:bold;cursor:pointer;color:#fff}
-.btn-clear{background:#ffa502}.btn-done{background:#26de81}.btn-skip{background:#a55eea}
-.letter-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0;min-height:60px}
-.letter-btn{width:56px;height:56px;border:none;border-radius:12px;font-size:1.5em;font-weight:bold;background:#4ecdc4;color:#fff;cursor:pointer}
-.letter-btn:active{transform:scale(.9)}
-.letter-btn.used{background:#ccc}
-.answer-area{display:flex;gap:6px;justify-content:center;margin:12px 0;min-height:56px}
-.answer-slot{width:56px;height:56px;border:2px dashed #4ecdc4;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5em;font-weight:bold;color:#4ecdc4;background:#fff;cursor:pointer}
-.answer-slot.filled{border-style:solid;background:#e0f7fa;color:#333}
-.confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
-.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
-.modal-overlay.show{display:flex}
-.modal{background:#fff;border-radius:16px;padding:24px;max-width:90%;text-align:center}
-.modal h2{color:#ff6b6b;margin-bottom:12px}
-.modal button{padding:10px 24px;margin:6px;border:none;border-radius:20px;font-size:1em;font-weight:bold;cursor:pointer;color:#fff}
-.modal .btn-yes{background:#26de81}.modal .btn-no{background:#ff6b6b}
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Comic Sans MS", "Chalkboard SE", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    min-height: 100vh;
+    color: #333;
+    touch-action: manipulation;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 15px;
+  }
+  header {
+    text-align: center;
+    padding: 15px 0;
+  }
+  h1 {
+    margin: 0;
+    font-size: 2.2em;
+    color: #ff6b6b;
+    text-shadow: 2px 2px 0 #fff, 4px 4px 0 #ffd93d;
+  }
+  .subtitle { color: #666; font-size: 1.1em; margin-top: 5px; }
+
+  .nav {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin: 15px 0;
+    flex-wrap: wrap;
+  }
+  .nav button, .btn {
+    background: #ffd93d;
+    border: 3px solid #ff6b6b;
+    border-radius: 25px;
+    padding: 12px 22px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #ff6b6b;
+    transition: transform 0.1s;
+  }
+  .nav button:active, .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #ff6b6b; }
+  .nav button.active { background: #ff6b6b; color: white; }
+
+  .panel { display: none; background: rgba(255,255,255,0.85); border-radius: 20px; padding: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+  .panel.active { display: block; }
+
+  .form-group { margin-bottom: 15px; }
+  label { display: block; font-weight: bold; margin-bottom: 5px; color: #ff6b6b; }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 1.2em;
+    border: 3px solid #ffd93d;
+    border-radius: 15px;
+    outline: none;
+  }
+  .word-list { margin-top: 20px; }
+  .word-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 12px 15px;
+    border-radius: 15px;
+    margin-bottom: 8px;
+    border: 2px solid #a8edea;
+  }
+  .word-item .info { font-size: 1.2em; }
+  .word-item .stats { font-size: 0.85em; color: #888; }
+  .delete-btn {
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 1.2em;
+    cursor: pointer;
+  }
+
+  /* Practice area */
+  .chinese-display {
+    text-align: center;
+    font-size: 4.5em;
+    font-weight: bold;
+    color: #ff6b6b;
+    margin: 10px 0;
+    text-shadow: 3px 3px 0 #ffd93d;
+  }
+  .mode-label {
+    text-align: center;
+    font-size: 1.3em;
+    color: #666;
+    margin-bottom: 10px;
+  }
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    border: 4px dashed #ffd93d;
+    overflow: hidden;
+  }
+  #drawCanvas {
+    width: 100%;
+    height: 480px;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .ghost-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 16em;
+    font-weight: 900;
+    color: rgba(255, 107, 107, 0.35);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    letter-spacing: 2px;
+    -webkit-text-stroke: 3px rgba(255, 107, 107, 0.2);
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+  .controls .btn { min-width: 120px; }
+
+  /* Scramble area */
+  .answer-area {
+    min-height: 80px;
+    background: white;
+    border: 4px dashed #a8edea;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 15px;
+    margin: 15px auto;
+    max-width: 700px;
+    font-size: 2.2em;
+    font-weight: bold;
+    color: #ff6b6b;
+  }
+  .letter-pool {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px auto;
+    max-width: 700px;
+  }
+  .letter-btn {
+    background: #ffd93d;
+    border: 3px solid #ff6b6b;
+    border-radius: 15px;
+    width: 60px;
+    height: 60px;
+    font-size: 1.8em;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #ff6b6b;
+  }
+  .letter-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #ff6b6b; }
+  .letter-btn.used { opacity: 0.3; pointer-events: none; }
+
+  .success-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+  }
+  .success-box {
+    background: white;
+    border-radius: 25px;
+    padding: 30px;
+    text-align: center;
+    border: 5px solid #ffd93d;
+    max-width: 90%;
+  }
+  .success-box h2 { color: #ff6b6b; font-size: 2em; margin: 0 0 10px; }
+  .big-emoji { font-size: 4em; margin: 10px 0; }
+
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  .progress-bar-container {
+    background: #eee;
+    border-radius: 10px;
+    height: 20px;
+    margin: 10px 0;
+    overflow: hidden;
+  }
+  .progress-bar {
+    background: linear-gradient(90deg, #ffd93d, #ff6b6b);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .empty-msg { text-align: center; color: #888; font-size: 1.2em; padding: 40px 20px; }
+  #version {
+    position: fixed;
+    bottom: 8px;
+    right: 12px;
+    font-size: 0.75em;
+    color: rgba(0,0,0,0.35);
+    z-index: 50;
+    pointer-events: none;
+  }
 </style>
 </head>
 <body>
-<div class="header"><h1>單字記憶樂園</h1></div>
-<div class="nav" id="mainNav">
-<button class="btn-add" onclick="showScreen('add')">新增單字</button>
-<button class="btn-list" onclick="showScreen('list')">單字列表</button>
-<button class="btn-practice" onclick="startPractice()">開始練習</button>
-<button class="btn-export" onclick="exportWords()">匯出單字</button>
-<button class="btn-import" onclick="document.getElementById('importFile').click()">匯入單字</button>
-<input type="file" id="importFile" accept=".json" style="display:none" onchange="importWords(event)">
+<canvas id="confetti-canvas"></canvas>
+<div id="version">v1.1</div>
+
+<div class="container">
+  <header>
+    <h1>單字記憶樂園</h1>
+    <div class="subtitle">畫一畫、排一排，輕鬆記住單字！</div>
+  </header>
+
+  <div class="nav" id="main-nav">
+    <button onclick="showPanel('add')" id="nav-add">新增單字</button>
+    <button onclick="showPanel('practice')" id="nav-practice" class="active">開始練習</button>
+    <button onclick="showPanel('list')" id="nav-list">單字列表</button>
+  </div>
+  <div id="practice-only-nav" style="display:none; text-align:center; margin:10px 0;">
+    <button class="btn" onclick="endPractice()" style="background:#a8edea;">結束練習</button>
+  </div>
+
+  <!-- Add Panel -->
+  <div id="panel-add" class="panel">
+    <h2 style="color:#ff6b6b; text-align:center;">新增要練習的單字</h2>
+    <div class="form-group">
+      <label>中文 / 數字</label>
+      <input type="text" id="input-chinese" placeholder="例如：八 或 18">
+    </div>
+    <div class="form-group">
+      <label>英文</label>
+      <input type="text" id="input-english" placeholder="例如：Eight 或 Eighteen">
+    </div>
+    <div style="text-align:center;">
+      <button class="btn" onclick="addWord()">加入單字</button>
+    </div>
+    <p style="text-align:center; color:#888; margin-top:15px;">新增後會自動進入練習列表</p>
+  </div>
+
+  <!-- Practice Panel -->
+  <div id="panel-practice" class="panel active">
+    <div id="practice-empty" class="empty-msg">
+      還沒有單字哦！<br>先去「新增單字」加入一些吧～
+    </div>
+    <div id="practice-area" style="display:none;">
+      <div class="mode-label" id="mode-label">描線練習</div>
+      <div class="chinese-display" id="chinese-display">八</div>
+      <div class="progress-bar-container"><div class="progress-bar" id="progress-bar"></div></div>
+
+      <!-- Trace Mode -->
+      <div id="trace-mode">
+        <div id="canvas-container">
+          <canvas id="drawCanvas"></canvas>
+          <div class="ghost-hint" id="ghost-hint">Eight</div>
+        </div>
+        <div class="controls">
+          <button class="btn" onclick="clearCanvas()">清除重畫</button>
+          <button class="btn" onclick="finishTrace()" style="background:#a8edea;">我畫好了</button>
+        </div>
+      </div>
+
+      <!-- Scramble Mode -->
+      <div id="scramble-mode" style="display:none;">
+        <div class="answer-area" id="answer-area"></div>
+        <div class="letter-pool" id="letter-pool"></div>
+        <div class="controls">
+          <button class="btn" onclick="resetScramble()">重新排列</button>
+          <button class="btn" onclick="skipWord()" style="background:#ffd93d;">跳過</button>
+          <button class="btn" onclick="checkScramble()" style="background:#a8edea;">確認答案</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- List Panel -->
+  <div id="panel-list" class="panel">
+    <h2 style="color:#ff6b6b; text-align:center;">我的單字</h2>
+    <div style="text-align:center; margin-bottom:15px;">
+      <button class="btn" onclick="exportWords()" style="margin:5px;">匯出單字</button>
+      <button class="btn" onclick="document.getElementById('import-file').click()" style="margin:5px;">匯入單字</button>
+      <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importWords(event)">
+    </div>
+    <div id="word-list-container" class="word-list"></div>
+  </div>
 </div>
-<div id="screen-add" class="screen">
-<div class="add-form">
-<input type="text" id="inputCn" placeholder="中文或數字（例如：八 或 18）">
-<input type="text" id="inputEn" placeholder="英文（例如：Eight 或 Eighteen）">
-<button onclick="addWord()">加入單字</button>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-box">
+    <div class="big-emoji">🎉</div>
+    <h2>太棒了！</h2>
+    <p id="success-msg">你記住了這個單字！</p>
+    <button class="btn" onclick="nextWord()" style="margin-top:15px;">下一個</button>
+  </div>
 </div>
-</div>
-<div id="screen-list" class="screen"></div>
-<div id="screen-practice" class="screen">
-<div class="practice-area">
-<div class="practice-cn" id="practiceCn"></div>
-<div class="canvas-wrap" id="canvasWrap">
-<canvas id="drawCanvas" width="800" height="360"></canvas>
-<div class="guide-text" id="guideText"></div>
-</div>
-<div class="btn-row">
-<button class="btn-clear" onclick="clearCanvas()">清除重畫</button>
-<button class="btn-done" onclick="checkTrace()">我畫好了</button>
-<button class="btn-skip" onclick="skipWord()" id="skipBtn" style="display:none">跳過</button>
-</div>
-<div class="letter-pool" id="letterPool"></div>
-<div class="answer-area" id="answerArea"></div>
-<div class="btn-row" id="spellBtns" style="display:none">
-<button class="btn-clear" onclick="clearSpell()">清除</button>
-<button class="btn-done" onclick="checkSpell()">確認答案</button>
-</div>
-</div>
-</div>
-<canvas class="confetti" id="confettiCanvas"></canvas>
-<div class="modal-overlay" id="resultModal">
-<div class="modal">
-<h2 id="modalTitle"></h2>
-<p id="modalText"></p>
-<button class="btn-yes" onclick="closeModal(true)">寫對了！</button>
-<button class="btn-no" onclick="closeModal(false)">再練一次</button>
-</div>
-</div>
+
 <script>
-var words=[];var currentWord=null;var practiceMode='trace';var traceCount=0;var isDrawing=false;var lastX=0,lastY=0;var spellAnswer=[];var REQUIRED_TRACES=2;
-var WORDS_URL='https://x7338681.github.io/vocab-memory/words.json';
-function safeGet(k,f){try{var v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}}
-function safeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-var DEFAULT_WORDS=[{cn:'18',en:'Eighteen',traces:0,spells:0},{cn:'13',en:'Thirteen',traces:0,spells:0},{cn:'20',en:'Twenty',traces:0,spells:0},{cn:'12',en:'Twelve',traces:0,spells:0}];
-var audioCtx=null;
-function getAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}return audioCtx;}
-function playBubble(){var ac=getAudio();if(!ac)return;var t=ac.currentTime;var o=ac.createOscillator();var g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(600,t);o.frequency.exponentialRampToValueAtTime(120,t+.15);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.01,t+.2);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2);}
-function playPop(){var ac=getAudio();if(!ac)return;var t=ac.currentTime;var o=ac.createOscillator();var g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(200,t+.3);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.01,t+.35);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.35);setTimeout(function(){var o2=ac.createOscillator();var g2=ac.createGain();o2.type='sine';o2.frequency.setValueAtTime(500,ac.currentTime);o2.frequency.exponentialRampToValueAtTime(100,ac.currentTime+.2);g2.gain.setValueAtTime(.15,ac.currentTime);g2.gain.exponentialRampToValueAtTime(.01,ac.currentTime+.25);o2.connect(g2);g2.connect(ac.destination);o2.start();o2.stop(ac.currentTime+.25);},80);}
-function speakWord(w){try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-function init(){words=safeGet('vocab_words',null);if(!words||!words.length){words=JSON.parse(JSON.stringify(DEFAULT_WORDS));tryLoadCloud();}renderList();showScreen('list');setupCanvas();}
-function tryLoadCloud(){fetch(WORDS_URL).then(function(r){return r.json();}).then(function(d){if(Array.isArray(d)){words=d;safeSet('vocab_words',words);renderList();}}).catch(function(){});}
-function showScreen(n){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById('screen-'+n).classList.add('active');document.getElementById('mainNav').style.display=(n==='practice')?'none':'flex';if(n==='list')renderList();}
-function addWord(){var cn=document.getElementById('inputCn').value.trim();var en=document.getElementById('inputEn').value.trim();if(!cn||!en){alert('請輸入中文和英文');return;}words.push({cn:cn,en:en,traces:0,spells:0});safeSet('vocab_words',words);document.getElementById('inputCn').value='';document.getElementById('inputEn').value='';renderList();showScreen('list');}
-function deleteWord(i){if(confirm('確定刪除「'+words[i].cn+' → '+words[i].en+'」？')){words.splice(i,1);safeSet('vocab_words',words);renderList();}}
-function renderList(){var el=document.getElementById('screen-list');if(!words.length){el.innerHTML='<p style="text-align:center;color:#999">還沒有單字，先去新增吧！</p>';return;}el.innerHTML=words.map(function(w,i){return '<div class="word-card"><div class="info"><div class="cn">'+w.cn+' → '+w.en+'</div><div class="stats">描線 '+w.traces+' 次 | 排列成功 '+w.spells+' 次</div></div><button class="del" onclick="deleteWord('+i+')">×</button></div>';}).join('');}
-function exportWords(){var b=new Blob([JSON.stringify(words,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='單字備份.json';a.click();}
-function importWords(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){try{var d=JSON.parse(ev.target.result);if(Array.isArray(d)){words=d;safeSet('vocab_words',words);renderList();alert('匯入成功！共 '+words.length+' 個單字');}}catch(err){alert('匯入失敗，檔案格式不對');}};r.readAsText(f);e.target.value='';}
-function setupCanvas(){var c=document.getElementById('drawCanvas');c.addEventListener('touchstart',startDraw,{passive:false});c.addEventListener('touchmove',moveDraw,{passive:false});c.addEventListener('touchend',endDraw);c.addEventListener('mousedown',startDraw);c.addEventListener('mousemove',moveDraw);c.addEventListener('mouseup',endDraw);c.addEventListener('mouseleave',endDraw);}
-function getPos(e){var c=document.getElementById('drawCanvas');var r=c.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(c.width/r.width),y:(t.clientY-r.top)*(c.height/r.height)};}
-function startDraw(e){isDrawing=true;var p=getPos(e);lastX=p.x;lastY=p.y;e.preventDefault();}
-function moveDraw(e){if(!isDrawing)return;var p=getPos(e);var ctx=document.getElementById('drawCanvas').getContext('2d');ctx.strokeStyle='#ff6b6b';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke();lastX=p.x;lastY=p.y;e.preventDefault();}
-function endDraw(){isDrawing=false;}
-function clearCanvas(){var c=document.getElementById('drawCanvas');c.getContext('2d').clearRect(0,0,c.width,c.height);}
-function checkTrace(){var c=document.getElementById('drawCanvas');var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;var n=0;for(var i=3;i<d.length;i+=4){if(d[i]>10)n++;}if(n/(c.width*c.height)<.002){alert('畫一點點再按嗨！');return;}traceCount++;currentWord.traces++;safeSet('vocab_words',words);fireConfetti();playPop();speakWord(currentWord.en);if(traceCount>=REQUIRED_TRACES){setTimeout(switchToSpell,600);}else{clearCanvas();alert('很好！再畫一次吧（'+traceCount+'/'+REQUIRED_TRACES+'）');}}
-function switchToSpell(){practiceMode='spell';document.getElementById('canvasWrap').style.display='none';document.getElementById('skipBtn').style.display='inline-block';document.getElementById('spellBtns').style.display='flex';var letters=currentWord.en.split('');var shuffled=letters.slice().sort(function(){return Math.random()-.5;});var pool=document.getElementById('letterPool');pool.innerHTML='';shuffled.forEach(function(ch,idx){var btn=document.createElement('button');btn.className='letter-btn';btn.textContent=ch;btn.onclick=function(){playBubble();pickLetter(idx,ch,btn);};pool.appendChild(btn);});document.getElementById('answerArea').innerHTML='';spellAnswer=[];for(var i=0;i<letters.length;i++){var slot=document.createElement('div');slot.className='answer-slot';slot.onclick=function(){removeLetter(this);};document.getElementById('answerArea').appendChild(slot);}}
-function pickLetter(idx,ch,btn){if(btn.classList.contains('used'))return;btn.classList.add('used');spellAnswer.push({ch:ch,idx:idx});var slots=document.querySelectorAll('#answerArea .answer-slot');for(var i=0;i<slots.length;i++){if(!slots[i].classList.contains('filled')){slots[i].textContent=ch;slots[i].classList.add('filled');slots[i].dataset.idx=idx;break;}}}
-function removeLetter(slot){if(!slot.classList.contains('filled'))return;var idx=parseInt(slot.dataset.idx);var btns=document.querySelectorAll('#letterPool .letter-btn');btns[idx].classList.remove('used');slot.textContent='';slot.classList.remove('filled');spellAnswer=spellAnswer.filter(function(a){return a.idx!==idx;});}
-function clearSpell(){spellAnswer=[];document.querySelectorAll('#answerArea .answer-slot').forEach(function(s){s.textContent='';s.classList.remove('filled');});document.querySelectorAll('#letterPool .letter-btn').forEach(function(b){b.classList.remove('used');});}
-function checkSpell(){var ans=spellAnswer.map(function(a){return a.ch;}).join('');if(ans===currentWord.en){currentWord.spells++;safeSet('vocab_words',words);fireConfetti();playPop();speakWord(currentWord.en);document.getElementById('modalTitle').textContent='答對了！';document.getElementById('modalText').textContent=currentWord.cn+' → '+currentWord.en;document.getElementById('resultModal').classList.add('show');}else{alert('再想想看～');}}
-function skipWord(){nextWord();}
-function closeModal(ok){document.getElementById('resultModal').classList.remove('show');if(ok)nextWord();else clearSpell();}
-function startPractice(){if(!words.length){alert('先新增一些單字吧！');return;}traceCount=0;practiceMode='trace';document.getElementById('canvasWrap').style.display='block';document.getElementById('skipBtn').style.display='none';document.getElementById('spellBtns').style.display='none';document.getElementById('letterPool').innerHTML='';document.getElementById('answerArea').innerHTML='';clearCanvas();nextWord();showScreen('practice');}
-function nextWord(){var pool=words.filter(function(w){return w.traces<5||Math.random()<.3;});if(!pool.length)pool=words;currentWord=pool[Math.floor(Math.random()*pool.length)];traceCount=0;practiceMode='trace';document.getElementById('practiceCn').textContent=currentWord.cn;var guide=document.getElementById('guideText');guide.textContent=currentWord.en;var len=currentWord.en.length;var size=8;if(len>8)size=6.5;if(len>12)size=5.5;if(len>16)size=4.5;guide.style.fontSize=size+'em';document.getElementById('canvasWrap').style.display='block';document.getElementById('skipBtn').style.display='none';document.getElementById('spellBtns').style.display='none';document.getElementById('letterPool').innerHTML='';document.getElementById('answerArea').innerHTML='';clearCanvas();}
-function fireConfetti(){var c=document.getElementById('confettiCanvas');var ctx=c.getContext('2d');c.width=window.innerWidth;c.height=window.innerHeight;var parts=[];var colors=['#ff6b6b','#4ecdc4','#45b7d1','#ffa502','#a55eea','#26de81','#fd79a8'];for(var i=0;i<80;i++){parts.push({x:Math.random()*c.width,y:Math.random()*c.height*-1,w:6+Math.random()*6,h:10+Math.random()*10,color:colors[Math.floor(Math.random()*colors.length)],vy:2+Math.random()*4,vx:(Math.random()-.5)*3,rot:Math.random()*360,vr:(Math.random()-.5)*8});}var frame=0;function draw(){ctx.clearRect(0,0,c.width,c.height);parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});frame++;if(frame<120)requestAnimationFrame(draw);else ctx.clearRect(0,0,c.width,c.height);}draw();}
-window.addEventListener('load',init);
+// ============ Data ============
+let words = [];
+let currentWordIndex = 0;
+let currentMode = 'trace'; // 'trace' or 'scramble'
+let practiceQueue = [];
+
+// Safe localStorage helpers (works even in sandboxed environments)
+function loadWords() {
+  try {
+    const saved = localStorage.getItem('vocabWords');
+    if (saved) {
+      words = JSON.parse(saved);
+    }
+  } catch (e) {
+    console.warn('localStorage not available, using in-memory storage only', e);
+    words = [];
+  }
+
+  // 如果沒有資料，就放入預設單字
+  if (!words || words.length === 0) {
+    words = [
+      { id: 1, chinese: '18', english: 'Eighteen', practiceCount: 0, scrambleSuccess: 0, mastered: false },
+      { id: 2, chinese: '13', english: 'Thirteen', practiceCount: 0, scrambleSuccess: 0, mastered: false },
+      { id: 3, chinese: '20', english: 'Twenty', practiceCount: 0, scrambleSuccess: 0, mastered: false },
+      { id: 4, chinese: '12', english: 'Twelve', practiceCount: 0, scrambleSuccess: 0, mastered: false }
+    ];
+    saveWords(); // 存起來，避免下次又重設
+  }
+}
+
+function saveWords() {
+  try {
+    localStorage.setItem('vocabWords', JSON.stringify(words));
+  } catch (e) {
+    console.warn('Cannot save to localStorage', e);
+  }
+}
+
+// Load on start
+loadWords();
+
+function addWord() {
+  const ch = document.getElementById('input-chinese').value.trim();
+  const en = document.getElementById('input-english').value.trim();
+  if (!ch || !en) {
+    alert('請輸入中文和英文！');
+    return;
+  }
+  words.push({
+    id: Date.now(),
+    chinese: ch,
+    english: en,
+    practiceCount: 0,
+    scrambleSuccess: 0,
+    mastered: false
+  });
+  saveWords();
+  document.getElementById('input-chinese').value = '';
+  document.getElementById('input-english').value = '';
+  alert('已加入！可以開始練習了～');
+  showPanel('practice');
+  startPractice();
+}
+
+function deleteWord(id) {
+  if (confirm('確定要刪除這個單字嗎？')) {
+    words = words.filter(w => w.id !== id);
+    saveWords();
+    renderWordList();
+  }
+}
+
+// ============ Export / Import ============
+function exportWords() {
+  if (words.length === 0) {
+    alert('目前沒有單字可以匯出');
+    return;
+  }
+  const data = JSON.stringify(words, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '單字備份.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  alert('已下載「單字備份.json」，請把這個檔案一起傳到 iPad');
+}
+
+function importWords(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported)) throw new Error('格式不正確');
+      if (confirm(`確定要匯入 ${imported.length} 個單字嗎？\n（會覆蓋目前的單字）`)) {
+        words = imported;
+        saveWords();
+        renderWordList();
+        alert('匯入成功！');
+        showPanel('practice');
+      }
+    } catch (err) {
+      alert('匯入失敗，請確認是正確的備份檔案');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = ''; // reset input
+}
+
+// ============ UI ============
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  
+  const mainNav = document.getElementById('main-nav');
+  const practiceNav = document.getElementById('practice-only-nav');
+  
+  if (name === 'practice') {
+    mainNav.style.display = 'none';
+    practiceNav.style.display = 'block';
+    startPractice();
+  } else {
+    mainNav.style.display = 'flex';
+    practiceNav.style.display = 'none';
+    if (name === 'list') renderWordList();
+    document.getElementById('nav-' + name).classList.add('active');
+  }
+}
+
+function endPractice() {
+  showPanel('list');
+}
+
+function skipWord() {
+  // 跳過不計入成功次數
+  nextWord();
+}
+
+function renderWordList() {
+  const container = document.getElementById('word-list-container');
+  if (words.length === 0) {
+    container.innerHTML = '<div class="empty-msg">還沒有單字，快去新增吧！</div>';
+    return;
+  }
+  container.innerHTML = words.map(w => `
+    <div class="word-item">
+      <div>
+        <div class="info">${w.chinese} → ${w.english}</div>
+        <div class="stats">練習 ${w.practiceCount} 次 | 排列成功 ${w.scrambleSuccess} 次 ${w.mastered ? '✅ 已掌握' : ''}</div>
+      </div>
+      <button class="delete-btn" onclick="deleteWord(${w.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ============ Practice Flow ============
+function startPractice() {
+  if (words.length === 0) {
+    document.getElementById('practice-empty').style.display = 'block';
+    document.getElementById('practice-area').style.display = 'none';
+    return;
+  }
+  document.getElementById('practice-empty').style.display = 'none';
+  document.getElementById('practice-area').style.display = 'block';
+
+  // Build queue: prefer words with fewer practices
+  practiceQueue = [...words].sort((a, b) => a.practiceCount - b.practiceCount);
+  currentWordIndex = 0;
+  loadCurrentWord();
+}
+
+function loadCurrentWord() {
+  if (practiceQueue.length === 0) return;
+  const word = practiceQueue[currentWordIndex % practiceQueue.length];
+  
+  document.getElementById('chinese-display').textContent = word.chinese;
+  
+  // Decide mode: if practiced less than 3 times, force trace; else mix
+  const forceTrace = word.practiceCount < 3;
+  currentMode = forceTrace ? 'trace' : (Math.random() < 0.4 ? 'trace' : 'scramble');
+  
+  document.getElementById('mode-label').textContent = currentMode === 'trace' ? '✏️ 描線練習' : '🔤 字母排列';
+  document.getElementById('trace-mode').style.display = currentMode === 'trace' ? 'block' : 'none';
+  document.getElementById('scramble-mode').style.display = currentMode === 'scramble' ? 'block' : 'none';
+
+  // Progress bar (simple visual)
+  const progress = Math.min(100, (word.practiceCount + word.scrambleSuccess) * 15);
+  document.getElementById('progress-bar').style.width = progress + '%';
+
+  if (currentMode === 'trace') {
+    setupTrace(word);
+  } else {
+    setupScramble(word);
+  }
+}
+
+// ============ Trace Mode ============
+let canvas, ctx, isDrawing = false, hasDrawn = false;
+
+function setupTrace(word) {
+  canvas = document.getElementById('drawCanvas');
+  ctx = canvas.getContext('2d');
+  resizeCanvas();
+  clearCanvas();
+  const hint = document.getElementById('ghost-hint');
+  hint.textContent = word.english;
+  // 依單字長度自動縮小字體，避免超出畫布
+  const len = word.english.length;
+  let size = 16;
+  if (len > 6) size = 14;
+  if (len > 9) size = 12;
+  if (len > 12) size = 10;
+  hint.style.fontSize = size + 'em';
+  hasDrawn = false;
+}
+
+function resizeCanvas() {
+  const container = document.getElementById('canvas-container');
+  const rect = container.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = 480;
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#ff6b6b';
+}
+
+function clearCanvas() {
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  hasDrawn = false;
+}
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const touch = e.touches ? e.touches[0] : e;
+  return {
+    x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+    y: (touch.clientY - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+function startDraw(e) {
+  e.preventDefault();
+  isDrawing = true;
+  hasDrawn = true;
+  const pos = getPos(e);
+  ctx.beginPath();
+  ctx.moveTo(pos.x, pos.y);
+}
+function draw(e) {
+  if (!isDrawing) return;
+  e.preventDefault();
+  const pos = getPos(e);
+  ctx.lineTo(pos.x, pos.y);
+  ctx.stroke();
+}
+function endDraw(e) {
+  if (!isDrawing) return;
+  e.preventDefault();
+  isDrawing = false;
+}
+
+function finishTrace() {
+  if (!hasDrawn) {
+    alert('先畫一畫再完成吧！');
+    return;
+  }
+  const word = practiceQueue[currentWordIndex % practiceQueue.length];
+  word.practiceCount++;
+  if (word.practiceCount >= 3 && word.scrambleSuccess >= 2) word.mastered = true;
+  saveWords();
+  showSuccess('描線完成！繼續加油～');
+}
+
+// Bind canvas events
+window.addEventListener('load', () => {
+  const c = document.getElementById('drawCanvas');
+  c.addEventListener('touchstart', startDraw, {passive: false});
+  c.addEventListener('touchmove', draw, {passive: false});
+  c.addEventListener('touchend', endDraw);
+  c.addEventListener('mousedown', startDraw);
+  c.addEventListener('mousemove', draw);
+  c.addEventListener('mouseup', endDraw);
+  c.addEventListener('mouseleave', endDraw);
+});
+
+// ============ Scramble Mode ============
+let scrambleLetters = [];
+let answerLetters = [];
+let currentEnglish = '';
+
+function setupScramble(word) {
+  currentEnglish = word.english.replace(/\s/g, '');
+  const letters = currentEnglish.split('');
+  // Shuffle
+  scrambleLetters = [...letters].sort(() => Math.random() - 0.5);
+  // Ensure not already correct
+  if (scrambleLetters.join('') === currentEnglish && letters.length > 1) {
+    [scrambleLetters[0], scrambleLetters[1]] = [scrambleLetters[1], scrambleLetters[0]];
+  }
+  answerLetters = [];
+  renderScramble();
+}
+
+function renderScramble() {
+  const pool = document.getElementById('letter-pool');
+  const answer = document.getElementById('answer-area');
+  
+  answer.innerHTML = answerLetters.length 
+    ? answerLetters.map((l, i) => `<span style="cursor:pointer" onclick="removeLetter(${i})">${l}</span>`).join('')
+    : '<span style="color:#ccc; font-size:0.6em;">點選下方字母組成單字</span>';
+
+  pool.innerHTML = scrambleLetters.map((l, i) => 
+    `<button class="letter-btn ${l === null ? 'used' : ''}" ${l === null ? 'disabled' : ''} onclick="addLetter(${i})">${l || ''}</button>`
+  ).join('');
+}
+
+function addLetter(idx) {
+  if (scrambleLetters[idx] === null) return;
+  answerLetters.push(scrambleLetters[idx]);
+  scrambleLetters[idx] = null;
+  renderScramble();
+}
+
+function removeLetter(idx) {
+  const letter = answerLetters.splice(idx, 1)[0];
+  // Put back into first empty slot
+  const emptyIdx = scrambleLetters.indexOf(null);
+  if (emptyIdx !== -1) scrambleLetters[emptyIdx] = letter;
+  else scrambleLetters.push(letter);
+  renderScramble();
+}
+
+function resetScramble() {
+  const word = practiceQueue[currentWordIndex % practiceQueue.length];
+  setupScramble(word);
+}
+
+function checkScramble() {
+  const built = answerLetters.join('');
+  if (built.toLowerCase() === currentEnglish.toLowerCase()) {
+    const word = practiceQueue[currentWordIndex % practiceQueue.length];
+    word.scrambleSuccess++;
+    word.practiceCount++;
+    if (word.practiceCount >= 3 && word.scrambleSuccess >= 2) word.mastered = true;
+    saveWords();
+    showSuccess('排列正確！你真棒！');
+  } else {
+    alert('還不太對哦，再試一次吧！');
+    // Gentle feedback, don't clear
+  }
+}
+
+// ============ Success Sound ============
+function playSuccessSound() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioContext();
+    const now = ctx.currentTime;
+
+    // 氣泡／獎勵音：連續幾個上升的短音
+    [0, 0.08, 0.16].forEach((delay, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520 + i * 180, now + delay);
+      gain.gain.setValueAtTime(0.25, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + delay + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + 0.25);
+    });
+  } catch (e) {
+    console.warn('Audio not available', e);
+  }
+}
+function showSuccess(msg) {
+  document.getElementById('success-msg').textContent = msg;
+  document.getElementById('success-overlay').style.display = 'flex';
+  playSuccessSound();
+  launchConfetti();
+}
+
+function nextWord() {
+  document.getElementById('success-overlay').style.display = 'none';
+  currentWordIndex++;
+  loadCurrentWord();
+}
+
+// ============ Confetti ============
+let confettiCanvas, confettiCtx, confettiParticles = [];
+
+function initConfetti() {
+  confettiCanvas = document.getElementById('confetti-canvas');
+  if (!confettiCanvas) return;
+  confettiCtx = confettiCanvas.getContext('2d');
+  resizeConfetti();
+  window.addEventListener('resize', resizeConfetti);
+}
+
+function resizeConfetti() {
+  if (!confettiCanvas) return;
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+
+function launchConfetti() {
+  if (!confettiCanvas || !confettiCtx) return;
+  confettiParticles = [];
+  for (let i = 0; i < 120; i++) {
+    confettiParticles.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 100,
+      w: 8 + Math.random() * 8,
+      h: 12 + Math.random() * 10,
+      color: ['#ff6b6b', '#ffd93d', '#a8edea', '#ff9ff3', '#54a0ff', '#5f27cd'][Math.floor(Math.random()*6)],
+      vx: (Math.random() - 0.5) * 6,
+      vy: 3 + Math.random() * 5,
+      rot: Math.random() * 360,
+      vr: (Math.random() - 0.5) * 10
+    });
+  }
+  animateConfetti();
+}
+
+function animateConfetti() {
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  confettiParticles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vr;
+    confettiCtx.save();
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.rot * Math.PI / 180);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    confettiCtx.restore();
+  });
+  confettiParticles = confettiParticles.filter(p => p.y < confettiCanvas.height + 50);
+  if (confettiParticles.length > 0) requestAnimationFrame(animateConfetti);
+}
+
+// Init (after DOM is ready)
+document.addEventListener('DOMContentLoaded', () => {
+  initConfetti();
+  showPanel('practice');
+  if (words.length > 0) startPractice();
+});
 </script>
 </body>
 </html>
