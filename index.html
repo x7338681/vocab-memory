@@ -8,12 +8,12 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Comic Sans MS','Microsoft JhengHei',sans-serif;background:linear-gradient(135deg,#e0f7fa 0%,#fff3e0 100%);min-height:100vh;color:#333}
 .header{text-align:center;padding:16px 12px 8px}
-.header h1{font-size:1.6em;color:#ff6b6b;text-shadow:2px 2px 0 #fff}
+.header h1{font-size:1.8em;color:#ff6b6b;text-shadow:2px 2px 0 #fff}
 .nav{display:flex;gap:8px;justify-content:center;padding:8px;flex-wrap:wrap}
 .nav button{padding:10px 18px;border:none;border-radius:20px;font-size:1em;font-weight:bold;cursor:pointer;color:#fff}
 .btn-add{background:#4ecdc4}.btn-list{background:#ff6b6b}.btn-practice{background:#45b7d1}.btn-export{background:#a55eea}.btn-import{background:#26de81}
 .nav button:active{transform:scale(.95)}
-.screen{display:none;padding:12px;max-width:600px;margin:0 auto}
+.screen{display:none;padding:12px;max-width:1000px;margin:0 auto}
 .screen.active{display:block}
 .add-form{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
 .add-form input{width:100%;padding:12px;margin:6px 0;border:2px solid #4ecdc4;border-radius:10px;font-size:1.1em}
@@ -25,19 +25,19 @@ body{font-family:'Comic Sans MS','Microsoft JhengHei',sans-serif;background:line
 .word-card .stats{font-size:.8em;color:#999;margin-top:4px}
 .word-card .del{background:#ff6b6b;color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:1em;cursor:pointer;flex-shrink:0}
 .practice-area{text-align:center}
-.practice-cn{font-size:2.2em;font-weight:bold;color:#ff6b6b;margin:12px 0}
-.canvas-wrap{position:relative;display:inline-block;background:#fff;border:3px dashed #ffd93d;border-radius:16px;margin:8px auto}
-canvas{display:block;touch-action:none}
-.guide-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:5em;font-weight:900;color:rgba(255,107,107,.15);pointer-events:none;white-space:nowrap}
+.practice-cn{font-size:2.8em;font-weight:bold;color:#ff6b6b;margin:12px 0}
+.canvas-wrap{position:relative;display:block;width:100%;max-width:900px;margin:8px auto;background:#fff;border:3px dashed #ffd93d;border-radius:16px}
+canvas{display:block;touch-action:none;width:100%;height:auto}
+.guide-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:8em;font-weight:900;color:rgba(255,107,107,.22);pointer-events:none;white-space:nowrap}
 .btn-row{display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap}
 .btn-row button{padding:12px 20px;border:none;border-radius:20px;font-size:1em;font-weight:bold;cursor:pointer;color:#fff}
 .btn-clear{background:#ffa502}.btn-done{background:#26de81}.btn-skip{background:#a55eea}
 .letter-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0;min-height:60px}
-.letter-btn{width:52px;height:52px;border:none;border-radius:12px;font-size:1.4em;font-weight:bold;background:#4ecdc4;color:#fff;cursor:pointer}
+.letter-btn{width:56px;height:56px;border:none;border-radius:12px;font-size:1.5em;font-weight:bold;background:#4ecdc4;color:#fff;cursor:pointer}
 .letter-btn:active{transform:scale(.9)}
 .letter-btn.used{background:#ccc}
-.answer-area{display:flex;gap:6px;justify-content:center;margin:12px 0;min-height:52px}
-.answer-slot{width:52px;height:52px;border:2px dashed #4ecdc4;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4em;font-weight:bold;color:#4ecdc4;background:#fff;cursor:pointer}
+.answer-area{display:flex;gap:6px;justify-content:center;margin:12px 0;min-height:56px}
+.answer-slot{width:56px;height:56px;border:2px dashed #4ecdc4;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5em;font-weight:bold;color:#4ecdc4;background:#fff;cursor:pointer}
 .answer-slot.filled{border-style:solid;background:#e0f7fa;color:#333}
 .confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
 .modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
@@ -70,7 +70,7 @@ canvas{display:block;touch-action:none}
 <div class="practice-area">
 <div class="practice-cn" id="practiceCn"></div>
 <div class="canvas-wrap" id="canvasWrap">
-<canvas id="drawCanvas" width="340" height="220"></canvas>
+<canvas id="drawCanvas" width="800" height="360"></canvas>
 <div class="guide-text" id="guideText"></div>
 </div>
 <div class="btn-row">
@@ -113,11 +113,11 @@ function addWord(){var cn=document.getElementById('inputCn').value.trim();var en
 function deleteWord(i){if(confirm('確定刪除「'+words[i].cn+' → '+words[i].en+'」？')){words.splice(i,1);safeSet('vocab_words',words);renderList();}}
 function renderList(){var el=document.getElementById('screen-list');if(!words.length){el.innerHTML='<p style="text-align:center;color:#999">還沒有單字，先去新增吧！</p>';return;}el.innerHTML=words.map(function(w,i){return '<div class="word-card"><div class="info"><div class="cn">'+w.cn+' → '+w.en+'</div><div class="stats">描線 '+w.traces+' 次 | 排列成功 '+w.spells+' 次</div></div><button class="del" onclick="deleteWord('+i+')">×</button></div>';}).join('');}
 function exportWords(){var b=new Blob([JSON.stringify(words,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='單字備份.json';a.click();}
-function importWords(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onclick=function(ev){try{var d=JSON.parse(ev.target.result);if(Array.isArray(d)){words=d;safeSet('vocab_words',words);renderList();alert('匯入成功！共 '+words.length+' 個單字');}}catch(err){alert('匯入失敗，檔案格式不對');}};r.readAsText(f);e.target.value='';}
+function importWords(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){try{var d=JSON.parse(ev.target.result);if(Array.isArray(d)){words=d;safeSet('vocab_words',words);renderList();alert('匯入成功！共 '+words.length+' 個單字');}}catch(err){alert('匯入失敗，檔案格式不對');}};r.readAsText(f);e.target.value='';}
 function setupCanvas(){var c=document.getElementById('drawCanvas');c.addEventListener('touchstart',startDraw,{passive:false});c.addEventListener('touchmove',moveDraw,{passive:false});c.addEventListener('touchend',endDraw);c.addEventListener('mousedown',startDraw);c.addEventListener('mousemove',moveDraw);c.addEventListener('mouseup',endDraw);c.addEventListener('mouseleave',endDraw);}
 function getPos(e){var c=document.getElementById('drawCanvas');var r=c.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(c.width/r.width),y:(t.clientY-r.top)*(c.height/r.height)};}
 function startDraw(e){isDrawing=true;var p=getPos(e);lastX=p.x;lastY=p.y;e.preventDefault();}
-function moveDraw(e){if(!isDrawing)return;var p=getPos(e);var ctx=document.getElementById('drawCanvas').getContext('2d');ctx.strokeStyle='#ff6b6b';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke();lastX=p.x;lastY=p.y;e.preventDefault();}
+function moveDraw(e){if(!isDrawing)return;var p=getPos(e);var ctx=document.getElementById('drawCanvas').getContext('2d');ctx.strokeStyle='#ff6b6b';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke();lastX=p.x;lastY=p.y;e.preventDefault();}
 function endDraw(){isDrawing=false;}
 function clearCanvas(){var c=document.getElementById('drawCanvas');c.getContext('2d').clearRect(0,0,c.width,c.height);}
 function checkTrace(){var c=document.getElementById('drawCanvas');var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;var n=0;for(var i=3;i<d.length;i+=4){if(d[i]>10)n++;}if(n/(c.width*c.height)<.002){alert('畫一點點再按嗨！');return;}traceCount++;currentWord.traces++;safeSet('vocab_words',words);fireConfetti();playPop();speakWord(currentWord.en);if(traceCount>=REQUIRED_TRACES){setTimeout(switchToSpell,600);}else{clearCanvas();alert('很好！再畫一次吧（'+traceCount+'/'+REQUIRED_TRACES+'）');}}
@@ -129,7 +129,7 @@ function checkSpell(){var ans=spellAnswer.map(function(a){return a.ch;}).join(''
 function skipWord(){nextWord();}
 function closeModal(ok){document.getElementById('resultModal').classList.remove('show');if(ok)nextWord();else clearSpell();}
 function startPractice(){if(!words.length){alert('先新增一些單字吧！');return;}traceCount=0;practiceMode='trace';document.getElementById('canvasWrap').style.display='block';document.getElementById('skipBtn').style.display='none';document.getElementById('spellBtns').style.display='none';document.getElementById('letterPool').innerHTML='';document.getElementById('answerArea').innerHTML='';clearCanvas();nextWord();showScreen('practice');}
-function nextWord(){var pool=words.filter(function(w){return w.traces<5||Math.random()<.3;});if(!pool.length)pool=words;currentWord=pool[Math.floor(Math.random()*pool.length)];traceCount=0;practiceMode='trace';document.getElementById('practiceCn').textContent=currentWord.cn;document.getElementById('guideText').textContent=currentWord.en;document.getElementById('canvasWrap').style.display='block';document.getElementById('skipBtn').style.display='none';document.getElementById('spellBtns').style.display='none';document.getElementById('letterPool').innerHTML='';document.getElementById('answerArea').innerHTML='';clearCanvas();}
+function nextWord(){var pool=words.filter(function(w){return w.traces<5||Math.random()<.3;});if(!pool.length)pool=words;currentWord=pool[Math.floor(Math.random()*pool.length)];traceCount=0;practiceMode='trace';document.getElementById('practiceCn').textContent=currentWord.cn;var guide=document.getElementById('guideText');guide.textContent=currentWord.en;var len=currentWord.en.length;var size=8;if(len>8)size=6.5;if(len>12)size=5.5;if(len>16)size=4.5;guide.style.fontSize=size+'em';document.getElementById('canvasWrap').style.display='block';document.getElementById('skipBtn').style.display='none';document.getElementById('spellBtns').style.display='none';document.getElementById('letterPool').innerHTML='';document.getElementById('answerArea').innerHTML='';clearCanvas();}
 function fireConfetti(){var c=document.getElementById('confettiCanvas');var ctx=c.getContext('2d');c.width=window.innerWidth;c.height=window.innerHeight;var parts=[];var colors=['#ff6b6b','#4ecdc4','#45b7d1','#ffa502','#a55eea','#26de81','#fd79a8'];for(var i=0;i<80;i++){parts.push({x:Math.random()*c.width,y:Math.random()*c.height*-1,w:6+Math.random()*6,h:10+Math.random()*10,color:colors[Math.floor(Math.random()*colors.length)],vy:2+Math.random()*4,vx:(Math.random()-.5)*3,rot:Math.random()*360,vr:(Math.random()-.5)*8});}var frame=0;function draw(){ctx.clearRect(0,0,c.width,c.height);parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});frame++;if(frame<120)requestAnimationFrame(draw);else ctx.clearRect(0,0,c.width,c.height);}draw();}
 window.addEventListener('load',init);
 </script>
