@@ -238,7 +238,7 @@
 </head>
 <body>
 <canvas id="confetti-canvas"></canvas>
-<div id="version">v1.1</div>
+<div id="version">v1.2</div>
 
 <div class="container">
   <header>
@@ -608,6 +608,7 @@ function finishTrace() {
   word.practiceCount++;
   if (word.practiceCount >= 3 && word.scrambleSuccess >= 2) word.mastered = true;
   saveWords();
+  speakWord(word.english);
   showSuccess('描線完成！繼續加油～');
 }
 
@@ -683,14 +684,14 @@ function checkScramble() {
     word.practiceCount++;
     if (word.practiceCount >= 3 && word.scrambleSuccess >= 2) word.mastered = true;
     saveWords();
+    speakWord(word.english);
     showSuccess('排列正確！你真棒！');
   } else {
     alert('還不太對哦，再試一次吧！');
-    // Gentle feedback, don't clear
   }
 }
 
-// ============ Success Sound ============
+// ============ Success Sound + Speak ============
 function playSuccessSound() {
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -712,6 +713,20 @@ function playSuccessSound() {
     });
   } catch (e) {
     console.warn('Audio not available', e);
+  }
+}
+
+function speakWord(word) {
+  try {
+    if (!window.speechSynthesis) return;
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.85;
+    utterance.pitch = 1.1;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utterance);
+  } catch (e) {
+    console.warn('Speech not available', e);
   }
 }
 function showSuccess(msg) {
